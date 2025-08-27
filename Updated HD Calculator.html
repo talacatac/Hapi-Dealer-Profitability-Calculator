@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hapi Dealer Profitability Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #ffffff;
+      color: #333;
+    }
+    header {
+      text-align: center;
+      padding: 15px;
+      background-color: #d71920;
+      color: white;
+    }
+    header img {
+      height: 50px;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+    header h1 {
+      display: inline-block;
+      font-size: 20px;
+      margin: 0;
+      vertical-align: middle;
+    }
+    .container {
+      padding: 20px;
+      max-width: 500px;
+      margin: auto;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+    input[readonly] {
+      background-color: #f0f0f0;
+    }
+    .button-group {
+      margin-top: 20px;
+      text-align: center;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      margin: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .compute-btn {
+      background-color: #28a745;
+      color: white;
+    }
+    .reset-btn {
+      background-color: #ffc107;
+      color: black;
+    }
+    .summary {
+      margin-top: 30px;
+      padding: 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      background: #fafafa;
+      display: none; /* Hidden until compute */
+    }
+    .summary h3 {
+      margin-top: 0;
+      color: #d71920;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="1F456A62-D497-4888-82EC-AB4C10B2C8CB.jpeg" alt="Hapi Dealer Logo">
+    <h1>Hapi Dealer Profitability Calculator</h1>
+  </header>
+  <div class="container">
+    <label>Dealer Name:</label>
+    <input type="text" id="dealerName">
+    
+    <label>Date:</label>
+    <input type="date" id="date">
+
+    <label>Sales (₱):</label>
+    <input type="number" id="sales" oninput="autoCompute()">
+
+    <label>COGS (₱):</label>
+    <input type="number" id="cogs" readonly>
+
+    <label>Gross (₱):</label>
+    <input type="number" id="gross" readonly>
+
+    <h3>Expenses</h3>
+    <label>Rent:</label>
+    <input type="number" id="rent">
+    <label>Electricity:</label>
+    <input type="number" id="electricity">
+    <label>Labor:</label>
+    <input type="number" id="labor">
+    <label>Gas:</label>
+    <input type="number" id="gas">
+    <label>Maintenance:</label>
+    <input type="number" id="maintenance">
+    <label>Wifi/Load:</label>
+    <input type="number" id="wifi">
+    <label>Utilities:</label>
+    <input type="number" id="utilities">
+    <label>Misc:</label>
+    <input type="number" id="misc">
+
+    <h3>Incentives (₱)</h3>
+    <input type="number" id="incentives">
+
+    <div class="button-group">
+      <button class="compute-btn" onclick="compute()">Compute</button>
+      <button class="reset-btn" onclick="resetForm()">Reset</button>
+    </div>
+
+    <div class="summary" id="summary">
+      <h3>Hapi Dealer Financial Report</h3>
+      <p><b>Dealer:</b> <span id="sumDealer"></span></p>
+      <p><b>Date:</b> <span id="sumDate"></span></p>
+      <p><b>Sales:</b> ₱<span id="sumSales"></span></p>
+      <p><b>Gross:</b> ₱<span id="sumGross"></span></p>
+      <p><b>Total Expenses:</b> ₱<span id="sumExpenses"></span></p>
+      <p><b>Incentives:</b> ₱<span id="sumIncentives"></span></p>
+      <p><b>Net Profit:</b> ₱<span id="sumNet"></span></p>
+      <p><b>NIBT:</b> <span id="sumNibt"></span>%</p>
+    </div>
+  </div>
+
+  <script>
+    function autoCompute() {
+      let sales = parseFloat(document.getElementById("sales").value) || 0;
+      let cogs = sales * 0.9; 
+      let gross = sales - cogs;
+      document.getElementById("cogs").value = cogs.toFixed(2);
+      document.getElementById("gross").value = gross.toFixed(2);
+    }
+
+    function compute() {
+      let dealerName = document.getElementById("dealerName").value;
+      let date = document.getElementById("date").value;
+      let sales = parseFloat(document.getElementById("sales").value) || 0;
+      let cogs = parseFloat(document.getElementById("cogs").value) || 0;
+      let gross = parseFloat(document.getElementById("gross").value) || 0;
+
+      let rent = parseFloat(document.getElementById("rent").value) || 0;
+      let electricity = parseFloat(document.getElementById("electricity").value) || 0;
+      let labor = parseFloat(document.getElementById("labor").value) || 0;
+      let gas = parseFloat(document.getElementById("gas").value) || 0;
+      let maintenance = parseFloat(document.getElementById("maintenance").value) || 0;
+      let wifi = parseFloat(document.getElementById("wifi").value) || 0;
+      let utilities = parseFloat(document.getElementById("utilities").value) || 0;
+      let misc = parseFloat(document.getElementById("misc").value) || 0;
+      let incentives = parseFloat(document.getElementById("incentives").value) || 0;
+
+      let totalExpenses = rent + electricity + labor + gas + maintenance + wifi + utilities + misc;
+      let netProfit = gross - totalExpenses + incentives;
+      let nibt = sales > 0 ? (netProfit / sales) * 100 : 0;
+
+      document.getElementById("sumDealer").innerText = dealerName || "-";
+      document.getElementById("sumDate").innerText = date || "-";
+      document.getElementById("sumSales").innerText = sales.toLocaleString("en-PH", { minimumFractionDigits: 2 });
+      document.getElementById("sumGross").innerText = gross.toLocaleString("en-PH", { minimumFractionDigits: 2 });
+      document.getElementById("sumExpenses").innerText = totalExpenses.toLocaleString("en-PH", { minimumFractionDigits: 2 });
+      document.getElementById("sumIncentives").innerText = incentives.toLocaleString("en-PH", { minimumFractionDigits: 2 });
+      document.getElementById("sumNet").innerText = netProfit.toLocaleString("en-PH", { minimumFractionDigits: 2 });
+      document.getElementById("sumNibt").innerText = nibt.toFixed(2);
+      
+      document.getElementById("summary").style.display = "block"; // Show summary
+    }
+
+    function resetForm() {
+      document.querySelectorAll("input").forEach(input => input.value = "");
+      document.getElementById("summary").querySelectorAll("span").forEach(span => span.innerText = "");
+      document.getElementById("summary").style.display = "none"; // Hide again
+    }
+  </script>
+</body>
+</html>
